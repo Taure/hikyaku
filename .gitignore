@@ -2,7 +2,6 @@ _build/
 .rebar3/
 erl_crash.dump
 rebar3.crashdump
-rebar.lock
 *.beam
 *.plt
 doc/
