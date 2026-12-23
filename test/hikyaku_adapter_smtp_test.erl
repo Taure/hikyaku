@@ -182,6 +182,20 @@ smtp_opts_credentials_over_ssl_keep_default_tls_test() ->
     }),
     ?assertEqual(if_available, proplists:get_value(tls, Opts)).
 
+smtp_opts_username_without_password_test() ->
+    ?assertError(
+        {missing_config, password},
+        hikyaku_adapter_smtp:build_smtp_opts(#{relay => ~"mail.example.com", username => ~"user"})
+    ).
+
+deliver_username_without_password_test() ->
+    ?assertEqual(
+        {error, {missing_config, password}},
+        hikyaku_adapter_smtp:deliver(build_email(~"text", undefined), #{
+            relay => ~"mail.example.com", username => ~"user"
+        })
+    ).
+
 smtp_opts_no_mx_lookups_test() ->
     Default = hikyaku_adapter_smtp:build_smtp_opts(#{relay => ~"mail.example.com"}),
     ?assertEqual(undefined, proplists:get_value(no_mx_lookups, Default)),
