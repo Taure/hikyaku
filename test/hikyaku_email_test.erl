@@ -50,7 +50,8 @@ bcc_appends_test() ->
 
 reply_to_test() ->
     Email = hikyaku_email:reply_to(hikyaku_email:new(), <<"reply@x.com">>),
-    ?assertEqual(<<"reply@x.com">>, (Email#hikyaku_email.reply_to)#hikyaku_address.address).
+    #hikyaku_email{reply_to = #hikyaku_address{address = Address}} = Email,
+    ?assertEqual(<<"reply@x.com">>, Address).
 
 subject_test() ->
     Email = hikyaku_email:subject(hikyaku_email:new(), <<"Hello">>),
@@ -116,7 +117,8 @@ full_pipeline_test() ->
             <<"Hi Bob">>
         ),
     ?assertEqual(<<"Hello">>, Email#hikyaku_email.subject),
-    ?assertEqual(<<"alice@example.com">>, (Email#hikyaku_email.from)#hikyaku_address.address),
+    #hikyaku_email{from = #hikyaku_address{address = FromAddress}} = Email,
+    ?assertEqual(<<"alice@example.com">>, FromAddress),
     ?assertEqual(1, length(Email#hikyaku_email.to)),
     ?assertEqual(<<"Hi Bob">>, Email#hikyaku_email.text_body).
 

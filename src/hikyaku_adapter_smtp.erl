@@ -3,7 +3,9 @@
 SMTP adapter built on gen_smtp.
 
 Config keys: `relay` (required), `port` (default `587`), `username`,
-`password`, `ssl`, `tls`, `tls_options` and `no_mx_lookups`.
+`password`, `ssl`, `tls`, `tls_options` and `no_mx_lookups`. `password` is
+required with `username`; without it `deliver/2` returns
+`{error, {missing_config, password}}`.
 
 ## TLS
 
@@ -50,8 +52,14 @@ domain `relay` are looked up and those hosts are dialled, falling back to
 
 -spec deliver(#hikyaku_email{}, map()) -> {ok, map()} | {error, term()}.
 deliver(Email, Config) ->
+    try build_smtp_opts(Config) of
+        SmtpOpts -> send(Email, SmtpOpts)
+    catch
+        error:{missing_config, _} = Reason -> {error, Reason}
+    end.
+
+send(Email, SmtpOpts) ->
     MimeMsg = build_mimemail(Email),
-    SmtpOpts = build_smtp_opts(Config),
     #hikyaku_email{from = #hikyaku_address{address = FromAddr}} = Email,
     AllRecipients = collect_recipients(Email),
     EncodedMsg = mimemail:encode(MimeMsg),
@@ -84,14 +92,7 @@ build_smtp_opts(Config) ->
         {relay, Relay},
         {port, Port}
     ],
-    Opts1 =
-        case Username of
-            undefined ->
-                Opts0;
-            _ ->
-                Opts0 ++
-                    [{username, binary_to_list(Username)}, {password, binary_to_list(Password)}]
-        end,
+    Opts1 = Opts0 ++ auth_opts(Username, Password),
     %% gen_smtp hands `tls_options` only to STARTTLS; an implicit TLS (ssl)
     %% connection takes its ssl options from `sockopts`.
     Opts2 =
@@ -115,6 +116,13 @@ build_smtp_opts(Config) ->
         true -> Opts4 ++ [{no_mx_lookups, true}];
         false -> Opts4
     end.
+
+auth_opts(undefined, _Password) ->
+    [];
+auth_opts(_Username, undefined) ->
+    error({missing_config, password});
+auth_opts(Username, Password) ->
+    [{username, binary_to_list(Username)}, {password, binary_to_list(Password)}].
 
 %% `if_available` lets an on-path attacker strip STARTTLS from the EHLO reply
 %% and read the AUTH exchange and the message in clear, so it is only the

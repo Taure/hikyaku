@@ -17,8 +17,7 @@ deliver_success_test() ->
         http_client => ?MODULE
     },
     {ok, #{status := sent, status_code := 202}} = hikyaku_adapter_sendgrid:deliver(Email, Config),
-    Body = persistent_term:get(sendgrid_test_body),
-    Decoded = json:decode(Body),
+    Decoded = decoded_body(),
     ?assertEqual(<<"Hello">>, maps:get(<<"subject">>, Decoded)),
     From = maps:get(<<"from">>, Decoded),
     ?assertEqual(<<"alice@example.com">>, maps:get(<<"email">>, From)),
@@ -39,8 +38,7 @@ deliver_with_content_test() ->
         http_client => ?MODULE
     },
     {ok, _} = hikyaku_adapter_sendgrid:deliver(Email, Config),
-    Body = persistent_term:get(sendgrid_test_body),
-    Decoded = json:decode(Body),
+    Decoded = decoded_body(),
     Content = maps:get(<<"content">>, Decoded),
     ?assertEqual(2, length(Content)).
 
@@ -55,8 +53,7 @@ deliver_with_cc_bcc_test() ->
         http_client => ?MODULE
     },
     {ok, _} = hikyaku_adapter_sendgrid:deliver(Email, Config),
-    Body = persistent_term:get(sendgrid_test_body),
-    Decoded = json:decode(Body),
+    Decoded = decoded_body(),
     [Personalization] = maps:get(<<"personalizations">>, Decoded),
     ?assert(maps:is_key(<<"cc">>, Personalization)),
     ?assert(maps:is_key(<<"bcc">>, Personalization)).
@@ -69,8 +66,7 @@ deliver_with_reply_to_test() ->
         http_client => ?MODULE
     },
     {ok, _} = hikyaku_adapter_sendgrid:deliver(Email, Config),
-    Body = persistent_term:get(sendgrid_test_body),
-    Decoded = json:decode(Body),
+    Decoded = decoded_body(),
     ReplyTo = maps:get(<<"reply_to">>, Decoded),
     ?assertEqual(<<"reply@x.com">>, maps:get(<<"email">>, ReplyTo)).
 
@@ -143,6 +139,9 @@ deliver_and_decode(Email) ->
         http_client => ?MODULE
     },
     {ok, _} = hikyaku_adapter_sendgrid:deliver(Email, Config),
+    decoded_body().
+
+decoded_body() ->
     case persistent_term:get(sendgrid_test_body) of
         Body when is_binary(Body) ->
             case json:decode(Body) of
