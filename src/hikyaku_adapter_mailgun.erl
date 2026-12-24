@@ -1,4 +1,11 @@
 -module(hikyaku_adapter_mailgun).
+-moduledoc """
+Mailgun Messages API adapter.
+
+Config keys: `api_key` and `domain` (required), `base_url` (default
+`https://api.mailgun.net`; use `https://api.eu.mailgun.net` for the EU
+region) and `http_client` (a `hikyaku_http` module).
+""".
 -behaviour(hikyaku_adapter).
 
 -include("hikyaku.hrl").
@@ -7,6 +14,11 @@
 
 -define(DEFAULT_BASE_URL, <<"https://api.mailgun.net">>).
 
+-doc """
+Send `Email` with `Config`. Returns `{ok, #{status => sent, status_code => Status}}` on a 2xx response,
+`{error, #{status_code => Status, body => Body}}` on any other, or
+`{error, Reason}` when the request fails.
+""".
 -spec deliver(#hikyaku_email{}, map()) -> {ok, map()} | {error, term()}.
 deliver(Email, Config) ->
     #{api_key := ApiKey, domain := Domain} = Config,

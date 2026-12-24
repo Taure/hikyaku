@@ -1,4 +1,12 @@
 -module(hikyaku_attachment).
+-moduledoc """
+Build attachments for `hikyaku_email:attachment/2`.
+
+The content type is detected from the file extension, falling back to
+`application/octet-stream`. `from_path/2` and `from_data/3` take
+`#{content_type => binary(), filename => binary()}` to override it or the
+filename. Every builder validates the result as `validate/1` does.
+""".
 
 -include("hikyaku.hrl").
 
@@ -22,6 +30,7 @@
 
 -export([content/1, media_type/1, parse_content_type/1]).
 
+-doc "An attachment read from `Path` when the email is delivered, named after its basename.".
 -spec from_path(binary()) -> #hikyaku_attachment{}.
 from_path(Path) when is_binary(Path) ->
     Filename = filename:basename(Path),
@@ -32,11 +41,21 @@ from_path(Path) when is_binary(Path) ->
         path = Path
     }).
 
+-doc "As `from_path/1`, with `content_type` and `filename` overrides from `Opts`.".
 -spec from_path(binary(), map()) -> #hikyaku_attachment{}.
 from_path(Path, Opts) when is_binary(Path), is_map(Opts) ->
     Att = from_path(Path),
     validate(apply_opts(Att, Opts)).
 
+-doc """
+An attachment holding `Data`, named `Filename`.
+
+```erlang
+1> hikyaku_attachment:from_data(<<"data.csv">>, <<"a,b">>).
+{hikyaku_attachment,<<"data.csv">>,<<"text/csv">>,<<"a,b">>,undefined,
+                    attachment,undefined}
+```
+""".
 -spec from_data(binary(), binary()) -> #hikyaku_attachment{}.
 from_data(Filename, Data) when is_binary(Filename), is_binary(Data) ->
     ContentType = detect_content_type(Filename),
@@ -46,11 +65,20 @@ from_data(Filename, Data) when is_binary(Filename), is_binary(Data) ->
         data = Data
     }).
 
+-doc """
+As `from_data/2`, with `content_type` and `filename` overrides from `Opts`.
+
+```erlang
+1> hikyaku_attachment:from_data(<<"data.csv">>, <<"a,b">>, #{content_type => <<"text">>}).
+** exception error: {invalid_attachment,content_type,<<"text">>}
+```
+""".
 -spec from_data(binary(), binary(), map()) -> #hikyaku_attachment{}.
 from_data(Filename, Data, Opts) when is_binary(Filename), is_binary(Data), is_map(Opts) ->
     Att = from_data(Filename, Data),
     validate(apply_opts(Att, Opts)).
 
+-doc "An inline attachment read from `Path`, referenced from the HTML body as `cid:Cid`.".
 -spec inline(binary(), binary()) -> #hikyaku_attachment{}.
 inline(Cid, Path) when is_binary(Cid), is_binary(Path) ->
     Filename = filename:basename(Path),

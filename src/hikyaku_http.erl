@@ -1,10 +1,19 @@
 -module(hikyaku_http).
+-moduledoc """
+Behaviour for the HTTP client used by the SendGrid, Mailgun and SES adapters.
+
+Their `http_client` config key names a module implementing `post/3`. Without
+it they use `httpc`, verifying the server certificate against the OS trust
+store.
+""".
 
 -export([post/4]).
 
+-doc "POST `Body` with `Headers` to `Url`; return the status code and response body.".
 -callback post(binary(), [{binary(), binary()}], binary()) ->
     {ok, pos_integer(), binary()} | {error, term()}.
 
+-doc false.
 -spec post(module() | default, binary(), [{binary(), binary()}], binary()) ->
     {ok, pos_integer(), binary()} | {error, term()}.
 post(default, Url, Headers, Body) ->

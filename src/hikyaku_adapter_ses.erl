@@ -1,10 +1,22 @@
 -module(hikyaku_adapter_ses).
+-moduledoc """
+Amazon SES v2 adapter, signed with AWS Signature V4.
+
+Config keys: `access_key`, `secret_key` and `region` (required) and
+`http_client` (a `hikyaku_http` module). An email with attachments or custom
+headers is sent as raw MIME.
+""".
 -behaviour(hikyaku_adapter).
 
 -include("hikyaku.hrl").
 
 -export([deliver/2]).
 
+-doc """
+Send `Email` with `Config`. Returns `{ok, #{status => sent, status_code => Status}}` on a 2xx response,
+`{error, #{status_code => Status, body => Body}}` on any other, or
+`{error, Reason}` when the request fails.
+""".
 -spec deliver(#hikyaku_email{}, map()) -> {ok, map()} | {error, term()}.
 deliver(Email, Config) ->
     #{
