@@ -31,7 +31,7 @@ config() ->
     }.
 
 deliver(Email) ->
-    hikyaku_mailer:deliver(?MODULE, Email).
+    hikyaku_mailer:deliver(my_mailer, Email).
 ```
 
 ### Build & Send
