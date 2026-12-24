@@ -1,4 +1,11 @@
 -module(hikyaku_adapter_sendgrid).
+-moduledoc """
+SendGrid v3 `mail/send` adapter.
+
+Config keys: `api_key` (required) and `http_client` (a `hikyaku_http`
+module). Attachments, inline parts and custom headers are sent; an
+attachment's content type is sent without its parameters.
+""".
 -behaviour(hikyaku_adapter).
 
 -include("hikyaku.hrl").
@@ -7,6 +14,11 @@
 
 -define(BASE_URL, <<"https://api.sendgrid.com/v3/mail/send">>).
 
+-doc """
+Send `Email` with `Config`. Returns `{ok, #{status => sent, status_code => Status}}` on a 2xx response,
+`{error, #{status_code => Status, body => Body}}` on any other, or
+`{error, Reason}` when the request fails.
+""".
 -spec deliver(#hikyaku_email{}, map()) -> {ok, map()} | {error, term()}.
 deliver(Email, Config) ->
     #{api_key := ApiKey} = Config,

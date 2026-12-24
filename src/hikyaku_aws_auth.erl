@@ -1,4 +1,5 @@
 -module(hikyaku_aws_auth).
+-moduledoc false.
 
 -export([sign_request/1]).
 

@@ -1,4 +1,5 @@
 -module(hikyaku_multipart).
+-moduledoc false.
 
 -export([encode/1]).
 

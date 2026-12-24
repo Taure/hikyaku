@@ -50,6 +50,10 @@ domain `relay` are looked up and those hosts are dialled, falling back to
 
 -export([deliver/2, build_mimemail/1, build_smtp_opts/1]).
 
+-doc """
+Send `Email` with `Config`. Returns `{ok, #{status => sent, receipt => Receipt}}`
+with the relay's reply, or `{error, Reason}`.
+""".
 -spec deliver(#hikyaku_email{}, map()) -> {ok, map()} | {error, term()}.
 deliver(Email, Config) ->
     try build_smtp_opts(Config) of
@@ -82,6 +86,7 @@ send(Email, SmtpOpts) ->
 collect_recipients(#hikyaku_email{to = To, cc = Cc, bcc = Bcc}) ->
     [A#hikyaku_address.address || A <- To ++ Cc ++ Bcc].
 
+-doc false.
 build_smtp_opts(Config) ->
     Relay = binary_to_list(maps:get(relay, Config)),
     Port = maps:get(port, Config, 587),
@@ -183,6 +188,7 @@ default_tls_options() ->
         ]}
     ].
 
+-doc false.
 build_mimemail(Email) ->
     #hikyaku_email{
         subject = Subject,

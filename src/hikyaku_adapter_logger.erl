@@ -1,10 +1,17 @@
 -module(hikyaku_adapter_logger).
+-moduledoc """
+Logs each email through `logger` instead of sending it.
+
+Config key: `level` (default `notice`). The report holds the subject, the
+sender and recipients and the bodies, not attachments or headers.
+""".
 -behaviour(hikyaku_adapter).
 
 -include("hikyaku.hrl").
 
 -export([deliver/2]).
 
+-doc "Log `Email` at the configured level and return `{ok, #{status => logged}}`.".
 -spec deliver(#hikyaku_email{}, map()) -> {ok, #{status := logged}}.
 deliver(Email, Config) ->
     Level = maps:get(level, Config, notice),

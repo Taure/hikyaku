@@ -1,4 +1,22 @@
 -module(hikyaku_email).
+-moduledoc """
+Build an email, then read it back.
+
+Setters take the email first and return a new one; each has a one-argument
+getter. Addresses accept a binary, a `{Name, Address}` tuple or a
+`#hikyaku_address{}` record.
+
+```erlang
+1> E0 = hikyaku_email:new().
+2> E1 = hikyaku_email:from(E0, {<<"Alice">>, <<"alice@example.com">>}).
+3> E2 = hikyaku_email:to(E1, <<"bob@example.com">>).
+4> E3 = hikyaku_email:subject(E2, <<"Hello!">>).
+5> hikyaku_email:subject(E3).
+<<"Hello!">>
+6> hikyaku_email:to(E3).
+[{hikyaku_address,undefined,<<"bob@example.com">>}]
+```
+""".
 
 -include("hikyaku.hrl").
 
@@ -54,6 +72,7 @@
     provider_options/1
 ]).
 
+-doc "An address: a bare binary, a `{Name, Address}` tuple, or a `#hikyaku_address{}` record.".
 -type address_input() ::
     binary()
     | {binary(), binary()}
@@ -61,6 +80,16 @@
 
 -export_type([address_input/0]).
 
+-doc """
+An empty email: no sender or recipients, an empty subject.
+
+```erlang
+1> hikyaku_email:subject(hikyaku_email:new()).
+<<>>
+2> hikyaku_email:to(hikyaku_email:new()).
+[]
+```
+""".
 -spec new() -> #hikyaku_email{}.
 new() ->
     #hikyaku_email{}.
@@ -90,14 +119,24 @@ bcc(Email = #hikyaku_email{bcc = Current}, Input) ->
 reply_to(Email, Input) ->
     Email#hikyaku_email{reply_to = normalize_address(Input)}.
 
+-doc """
+Sets the subject.
+
+```erlang
+1> hikyaku_email:subject(hikyaku_email:subject(hikyaku_email:new(), <<"Hello!">>)).
+<<"Hello!">>
+```
+""".
 -spec subject(#hikyaku_email{}, binary()) -> #hikyaku_email{}.
 subject(Email, Subject) when is_binary(Subject) ->
     Email#hikyaku_email{subject = Subject}.
 
+-doc "Sets the plain-text body.".
 -spec text_body(#hikyaku_email{}, binary()) -> #hikyaku_email{}.
 text_body(Email, Body) when is_binary(Body) ->
     Email#hikyaku_email{text_body = Body}.
 
+-doc "Sets the HTML body.".
 -spec html_body(#hikyaku_email{}, binary()) -> #hikyaku_email{}.
 html_body(Email, Body) when is_binary(Body) ->
     Email#hikyaku_email{html_body = Body}.
@@ -139,6 +178,16 @@ header(Email = #hikyaku_email{headers = Headers}, Key, Value) when
         false -> Email#hikyaku_email{headers = Headers#{Key => Value}}
     end.
 
+-doc """
+Sets a provider-specific option. The built-in adapters do not read these;
+they are for custom adapters.
+
+```erlang
+1> E = hikyaku_email:provider_option(hikyaku_email:new(), template_id, <<"welcome">>).
+2> hikyaku_email:provider_options(E).
+#{template_id => <<"welcome">>}
+```
+""".
 -spec provider_option(#hikyaku_email{}, atom(), term()) -> #hikyaku_email{}.
 provider_option(Email = #hikyaku_email{provider_options = Opts}, Key, Value) when is_atom(Key) ->
     Email#hikyaku_email{provider_options = Opts#{Key => Value}}.
