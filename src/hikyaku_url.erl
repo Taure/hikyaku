@@ -1,4 +1,5 @@
 -module(hikyaku_url).
+-moduledoc false.
 
 -export([encode/1]).
 

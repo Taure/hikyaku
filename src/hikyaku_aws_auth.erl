@@ -1,4 +1,5 @@
 -module(hikyaku_aws_auth).
+-moduledoc false.
 
 -export([sign_request/1]).
 
@@ -112,8 +113,8 @@ format_datetime({{Y, Mo, D}, {H, Mi, S}}) ->
     {DateStamp, TimeStamp}.
 
 parse_url(Url) ->
-    #{host := Host, path := Path} = uri_string:parse(Url),
-    Query = maps:get(query, uri_string:parse(Url), <<>>),
+    #{host := Host, path := Path} = Uri = uri_string:parse(Url),
+    Query = maps:get(query, Uri, <<>>),
     NormalizedPath =
         case Path of
             <<>> -> <<"/">>;
